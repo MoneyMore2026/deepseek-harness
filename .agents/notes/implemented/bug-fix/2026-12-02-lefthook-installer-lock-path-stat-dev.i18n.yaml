@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for 2026-12-02-lefthook-installer-lock-path-stat-dev.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-12-02-lefthook-installer-lock-path-stat-dev.md
+/agent-note-the-lefthook-installer-lock-ignores-path-stat-dev:
+  en: b19ea08fe75b9ed0
+  zh: 81e71229831fa2fc
+/agent-note-the-lefthook-installer-lock-ignores-path-stat-dev/problem:
+  en: e09fdd9204c5cc4c
+  zh: 55325990cc0b32b2
+/agent-note-the-lefthook-installer-lock-ignores-path-stat-dev/decision:
+  en: 08186548f0ddc751
+  zh: 489c53f73787cc81
+/agent-note-the-lefthook-installer-lock-ignores-path-stat-dev/alternatives-considered:
+  en: d6f2e7c570a7e639
+  zh: e4bd0878037aaff2
+/agent-note-the-lefthook-installer-lock-ignores-path-stat-dev/consequences:
+  en: e8ac6ff68cf7778d
+  zh: 1feaa32523818d17
+/agent-note-the-lefthook-installer-lock-ignores-path-stat-dev/testing:
+  en: 15c619d22d8a7c6f
+  zh: 6286bf94a5a7c691

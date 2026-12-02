@@ -301,7 +301,14 @@ function readInstallLock(lockPath) {
 
 function installLockStat(lockPath) {
   try {
-    return lstatSync(lockPath)
+    const stat = lstatSync(lockPath)
+    // Test hook: simulate platforms whose path stats report a dev that differs
+    // from the owning handle's fstat, as libuv path stats do on Windows.
+    const forcedDev = process.env.DSH_TEST_LEFTHOOK_LOCK_PATH_STAT_DEV
+    if (forcedDev === undefined) return stat
+    const overridden = Object.assign(Object.create(Object.getPrototypeOf(stat)), stat)
+    overridden.dev = Number(forcedDev)
+    return overridden
   } catch (error) {
     if (errorCode(error) === 'ENOENT') return undefined
     throw error
@@ -344,11 +351,14 @@ function lockOwnershipChangedError(lockPath) {
 
 function releaseInstallLock(lockPath, ownedRecord, ownedStat) {
   const currentStat = installLockStat(lockPath)
+  // ownedStat comes from fstatSync on the open handle while currentStat comes
+  // from lstatSync on the path; libuv reports st_dev as 0 for path stats on
+  // Windows, so dev equality cannot be required across that pair. The file
+  // index plus the owned record content still detect a replaced lock file.
   if (
     currentStat === undefined
     || !currentStat.isFile()
     || currentStat.isSymbolicLink()
-    || currentStat.dev !== ownedStat.dev
     || currentStat.ino !== ownedStat.ino
     || readInstallLock(lockPath) !== ownedRecord
   ) {
@@ -405,11 +415,12 @@ async function acquireInstallLock(commonDirectory) {
         closeSync(lockHandle)
       }
       const publishedStat = installLockStat(lockPath)
+      // See releaseInstallLock: fstat dev differs from lstat dev on Windows,
+      // so only the file index identifies the freshly created lock here.
       if (
         publishedStat === undefined
         || !publishedStat.isFile()
         || publishedStat.isSymbolicLink()
-        || publishedStat.dev !== ownedStat.dev
         || publishedStat.ino !== ownedStat.ino
       ) {
         throw lockOwnershipChangedError(lockPath)

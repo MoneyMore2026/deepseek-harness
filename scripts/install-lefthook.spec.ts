@@ -429,6 +429,20 @@ syncBuiltinESMExports()
     }
   })
 
+  it('tolerates a path-stat dev that differs from the owning handle stat', async () => {
+    const fixture = createFixture()
+    const lockPath = installLockPath(fixture)
+
+    // Windows path stats report st_dev as 0 while the owning handle's fstat
+    // carries the volume serial, so lock identity cannot require dev equality.
+    const result = await runInstaller(fixture, fixture.main, {
+      DSH_TEST_LEFTHOOK_LOCK_PATH_STAT_DEV: '12345',
+    })
+
+    expect(result.status, result.stderr).toBe(0)
+    expect(existsSync(lockPath)).toBe(false)
+  })
+
   it('repairs its owned absolute hook path after the checkout moves', async () => {
     const fixture = createFixture()
     const oldRoot = fixture.main
